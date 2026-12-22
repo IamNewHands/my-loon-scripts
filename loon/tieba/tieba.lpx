@@ -1,0 +1,22 @@
+#!name=百度贴吧签到
+#!desc=百度贴吧多账户每日自动签到。登录贴吧 App 自动抓取 Cookie，默认每天 09:30 执行；可在插件设置中开关抓取/签到并修改定时时间。转载自 blackmatrix7/ios_rule_script，仅转换为 Loon 新语法并增加插件配置。
+#!author=blackmatrix7[https://github.com/blackmatrix7/ios_rule_script]，整合：IamNewHands[https://github.com/IamNewHands]
+#!homepage=https://github.com/IamNewHands/my-loon-scripts/tree/main/loon/tieba
+#!icon=https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/tieba/tieba.png
+#!loon_version=3.5.1(983)
+#!date=2026-12-22
+
+[Argument]
+CronExpression = input,"30 9 * * *",type=string,tag=定时执行时间,desc=五段或六段 Cron 表达式，默认 30 9 * * *（每天 09:30）
+EnableSign = switch,true,tag=启用每日签到,desc=关闭后不执行定时签到，仍可保留自动抓取 Cookie
+EnableCapture = switch,true,tag=启用自动抓取 Cookie,desc=关闭后不拦截贴吧请求，不再自动保存/更新 Cookie
+
+[Script]
+request if ${url} ~= /^https?:\/\/(c\.tieba\.baidu\.com|180\.97\.\d+\.\d+)\/c\/s\/login/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/tieba/tieba_signin.js") with enable=${EnableCapture}, tag="贴吧_获取Cookie1", requires_body=false, timeout=10
+request if ${url} ~= /^https?:\/\/c\.tieba\.baidu\.com\/c\/s\/channelIconConfig/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/tieba/tieba_signin.js") with enable=${EnableCapture}, tag="贴吧_获取Cookie2", requires_body=false, timeout=10
+request if ${url} ~= /^https?:\/\/tiebac\.baidu\.com\/c\/u\/follow\/getFoldedMessageUserInfo/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/tieba/tieba_signin.js") with enable=${EnableCapture}, tag="贴吧_获取Cookie3", requires_body=false, timeout=10
+request if ${url} ~= /^https?:\/\/tiebac\.baidu\.com\/c\/s\/getClientConfig/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/tieba/tieba_signin.js") with enable=${EnableCapture}, tag="贴吧_获取Cookie4", requires_body=false, timeout=10
+cron ${CronExpression} then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/tieba/tieba_signin.js") with enable=${EnableSign}, tag="贴吧_每日签到", timeout=180
+
+[MITM]
+hostname = c.tieba.baidu.com, tiebac.baidu.com
