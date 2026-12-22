@@ -8,7 +8,7 @@
 本文件仅将配置格式由 Quantumult X 转换为 Loon，脚本逻辑与原版一致，
 仅在开头增加 $prefs/$notify/$task.fetch 兼容垫片（圈X 专属 API 转 Loon 对应 API）。
 
-使用方式：订阅本仓库 loon/pdddk/pdddk.lpx 插件即可。装好后打开拼多多 App
+使用方式：订阅本仓库 loon/checkin/checkin.lpx 插件即可。装好后打开拼多多 App
 逛一逛自动抓 CK，默认每天 08:18 自动打卡（含消费券点亮），可在插件设置中修改定时执行时间。
 */
 
@@ -48,12 +48,12 @@ if (typeof $task === "undefined") {
 @Author：TG@ZenMoFiShi
 @Version：1.2.0
 [rewrite_local]
-^https:\/\/m\.pinduoduo\.net\/ url script-request-header https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/pdddk/pdddk.js
-^https:\/\/api\.pinduoduo\.com\/api\/ url script-request-header https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/pdddk/pdddk.js
-^https:\/\/mobile\.yangkeduo\.com\/ url script-request-header https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/pdddk/pdddk.js
+^https:\/\/m\.pinduoduo\.net\/ url script-request-header https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js
+^https:\/\/api\.pinduoduo\.com\/api\/ url script-request-header https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js
+^https:\/\/mobile\.yangkeduo\.com\/ url script-request-header https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js
 
 [task_local]
-18 8 * * * https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/pdddk/pdddk.js, tag=拼多多打卡, enabled=true
+18 8 * * * https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js, tag=拼多多打卡, enabled=true
 
 [MITM]
 hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com

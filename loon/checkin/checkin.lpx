@@ -1,0 +1,31 @@
+#!name=拼多多打卡 + 贴吧签到
+#!desc=拼多多自动抓 CK、每日打卡与消费券点亮；百度贴吧自动抓 Cookie、多账户每日签到。默认每天 08:18 / 09:30 执行，可在插件设置中分别开关抓取与定时任务、修改执行时间。转载自 ZenmoFeiShi/Qx 与 blackmatrix7/ios_rule_script。
+#!author=怎么肥事（ZenmoFeiShi）[https://github.com/ZenmoFeiShi/Qx]、blackmatrix7[https://github.com/blackmatrix7/ios_rule_script]，整合：IamNewHands[https://github.com/IamNewHands]
+#!homepage=https://github.com/IamNewHands/my-loon-scripts/tree/main/loon/checkin
+#!loon_version=3.5.1(983)
+#!date=2026-12-22
+
+[Argument]
+PddCronExpression = input,"18 8 * * *",type=string,tag=[拼多多] 定时执行时间,desc=五段或六段 Cron 表达式，默认 18 8 * * *（每天 08:18）
+PddEnableSign = switch,true,tag=[拼多多] 启用定时打卡,desc=关闭后不自动执行每日打卡与消费券点亮，仍可自动抓取 CK
+PddEnableCapture = switch,true,tag=[拼多多] 自动抓取 CK,desc=关闭后不拦截拼多多请求获取 CK
+TiebaCronExpression = input,"30 9 * * *",type=string,tag=[贴吧] 定时执行时间,desc=五段或六段 Cron 表达式，默认 30 9 * * *（每天 09:30）
+TiebaEnableSign = switch,true,tag=[贴吧] 启用每日签到,desc=关闭后不执行定时签到，仍可自动抓取 Cookie
+TiebaEnableCapture = switch,true,tag=[贴吧] 自动抓取 Cookie,desc=关闭后不拦截贴吧请求，不再自动保存/更新 Cookie
+
+[Script]
+# 拼多多
+request if ${url} ~= /^https:\/\/m\.pinduoduo\.net\//i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js") with enable=${PddEnableCapture}, tag="拼多多打卡抓 CK", requires_body=false, timeout=10
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\//i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js") with enable=${PddEnableCapture}, tag="拼多多打卡抓 CK", requires_body=false, timeout=10
+request if ${url} ~= /^https:\/\/mobile\.yangkeduo\.com\//i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js") with enable=${PddEnableCapture}, tag="拼多多打卡抓 CK", requires_body=false, timeout=10
+cron ${PddCronExpression} then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/pdddk.js") with enable=${PddEnableSign}, tag="拼多多打卡", timeout=300
+
+# 百度贴吧
+request if ${url} ~= /^https?:\/\/(c\.tieba\.baidu\.com|180\.97\.\d+\.\d+)\/c\/s\/login/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/tieba_signin.js") with enable=${TiebaEnableCapture}, tag="贴吧_获取Cookie1", requires_body=false, timeout=10
+request if ${url} ~= /^https?:\/\/c\.tieba\.baidu\.com\/c\/s\/channelIconConfig/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/tieba_signin.js") with enable=${TiebaEnableCapture}, tag="贴吧_获取Cookie2", requires_body=false, timeout=10
+request if ${url} ~= /^https?:\/\/tiebac\.baidu\.com\/c\/u\/follow\/getFoldedMessageUserInfo/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/tieba_signin.js") with enable=${TiebaEnableCapture}, tag="贴吧_获取Cookie3", requires_body=false, timeout=10
+request if ${url} ~= /^https?:\/\/tiebac\.baidu\.com\/c\/s\/getClientConfig/i then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/tieba_signin.js") with enable=${TiebaEnableCapture}, tag="贴吧_获取Cookie4", requires_body=false, timeout=10
+cron ${TiebaCronExpression} then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/tieba_signin.js") with enable=${TiebaEnableSign}, tag="贴吧_每日签到", timeout=180
+
+[Mitm]
+hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com, c.tieba.baidu.com, tiebac.baidu.com
