@@ -1,5 +1,5 @@
 #!name = 中国联通 · 净化与签到
-#!desc = 中国联通 App 去广告净化 + 每日多账号自动签到；底栏「商城」「权益」替换为「签到」「通通客服」；内置净化/签到开关（移植自 Tag36/Surge 的 Surge 模块）
+#!desc = 中国联通 App 去广告净化 + 每日多账号自动签到；底栏「商城」「权益」替换为「签到」「通通客服」；内置净化/签到开关、签到时间可配（移植自 Tag36/Surge 的 Surge 模块）
 #!author = Tag36（原 Surge 模块）｜Loon 适配：IamNewHands
 #!homepage = https://github.com/IamNewHands/my-loon-scripts/tree/main/loon/unicom
 #!tag = 中国联通,净化,签到
@@ -9,6 +9,7 @@
 [Argument]
 EnableSign = switch,true,type=boolean,tag=启用每日自动签到,desc=关闭后定时任务不再执行
 SignCapture = switch,true,type=boolean,tag=抓取签到凭证,desc=抓完全部账号后可关闭
+SignCron = input,"15 8 * * *",type=string,tag=每日签到执行时间,desc=五段或六段 Cron 表达式（默认每天 08:15）
 HideNearbyTab = switch,true,type=boolean,tag=隐藏首页「附近 闪送」
 HideHomeTabs = switch,true,type=boolean,tag=隐藏首页购物频道栏
 HideHomeFeed = switch,true,type=boolean,tag=隐藏首页推荐流与兜底卡片
@@ -33,7 +34,7 @@ DOMAIN,playback.newbuy.chinaunicom.cn,REJECT
 response if ${url} ~= /^https:\/\/(img[.]client[.]10010[.]com\/(homejingxuan12|myinfo12)\/index[.]html([?]|$)|m[.]client[.]10010[.]com\/(mobileService\/customer\/(accountListData|getclientconfig)[.]htm([?]|$)|mobileService\/activity\/homePopUpActivityNew[.]htm([?]|$)|clientIndex\/api\/v1\/index\/(queryIndexCfig|queryIndexExclusiveOffers|queryOMO|queryIndexWaterfall)\/|clientIndex\/homefusion\/fuInter([?]|$)|clientIndex\/v1\/api\/(navHome|query517Active|serviceReminder)([?]|$)|mobileserviceNine\/api\/v1\/(index\/queryCfig|homeService\/getServiceHomeMarketingBits)([?]|$)|mobileserviceimportant\/customer\/querySmartServicekhd[.]htm([?]|$)|getDataFromService[?].*methodType=topAdGet|search_service\/search\/searchScrollWord([?]|$)|clientMyPage\/v1\/api\/(getMyUnicomDate|newUserInfo|precisionKeyAndActivity|myPoints|aggregateFloorConfig|getDeviceInfo|myColorfulRingtone|myRecommend|copywritingAdvertisement|myWallet)([?]|$))|activity[.]10010[.]com\/activityRecharge2026\/pop\/queryPopInfo([?]|$))/ then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/unicom/unicom-ad-clean.js", "WithSign=true&EnableSign=${EnableSign}&SignCapture=${SignCapture}&HideNearbyTab=${HideNearbyTab}&HideHomeTabs=${HideHomeTabs}&HideHomeFeed=${HideHomeFeed}&HideReminder=${HideReminder}&HideMyDevice=${HideMyDevice}&HideMyPoints=${HideMyPoints}&HideMyWallet=${HideMyWallet}&HideMyGrid=${HideMyGrid}") with tag="净化去广告", requires_body=true, timeout=30
 request if ${url} ~= /^https:\/\/img[.]client[.]10010[.]com\/unicompure\/(save|reset|clear_sign)([?]|$)/ then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/unicom/unicom-ad-clean.js", "WithSign=true&EnableSign=${EnableSign}&SignCapture=${SignCapture}&HideNearbyTab=${HideNearbyTab}&HideHomeTabs=${HideHomeTabs}&HideHomeFeed=${HideHomeFeed}&HideReminder=${HideReminder}&HideMyDevice=${HideMyDevice}&HideMyPoints=${HideMyPoints}&HideMyWallet=${HideMyWallet}&HideMyGrid=${HideMyGrid}") with tag="净化设置面板", requires_body=true, timeout=10
 request if ${url} ~= /^https:\/\/(loginxx[.]10010[.]com\/mobileService\/onLine[.]htm|act[.]10010[.]com\/SigninApp\/convert\/getTelephone|activity[.]10010[.]com\/sixPalaceGridTurntableLottery\/signin\/(getIntegral|getContinuous))([?]|$)/ then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/unicom/unicom_sign.js", "EnableSign=${EnableSign}&SignCapture=${SignCapture}") with tag="签到凭证抓取", requires_body=true, timeout=15
-cron "15 8 * * *" then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/unicom/unicom_sign.js", "EnableSign=${EnableSign}&SignCapture=${SignCapture}") with tag="每日自动签到", timeout=120
+cron ${SignCron} then script("https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/unicom/unicom_sign.js", "EnableSign=${EnableSign}&SignCapture=${SignCapture}") with tag="每日自动签到", timeout=120
 
 [Mitm]
 hostname = m.client.10010.com, img.client.10010.com, activity.10010.com, act.10010.com, loginxx.10010.com
