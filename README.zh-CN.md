@@ -8,6 +8,7 @@
 |------|------|------|
 | **节点检测工具** | 入口落地、地理位置、流媒体解锁、风险评分 4 个独立脚本 | [📥](https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/ipquality/ipquality.lpx) |
 | **拼多多打卡 + 贴吧签到** | 拼多多抓 CK/打卡/消费券点亮 + 贴吧抓 Cookie/多账户签到（同一插件内分别开关与配置时间，默认 08:18 / 09:30） | [📥](https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/checkin/checkin.lpx) |
+| **中国联通 · 净化与签到** | 联通 App 去广告净化 + 每日多账号自动签到；底栏「商城」「权益」替换为「签到」「通通客服」；内置 10 个开关 | [📥](https://raw.githubusercontent.com/IamNewHands/my-loon-scripts/main/loon/unicom/unicom.lpx) |
 
 > 📥 列点击即可在 Loon 中一键导入插件。
 
