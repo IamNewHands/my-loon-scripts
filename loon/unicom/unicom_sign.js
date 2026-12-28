@@ -55,8 +55,25 @@ function parseArgs(raw) {
   return opts;
 }
 
+function parseArgFlags(raw) {
+  const flags = {};
+  if (typeof raw !== "string" || !raw.trim()) return flags;
+  raw.split("&").forEach((pair) => {
+    const idx = pair.indexOf("=");
+    if (idx <= 0) return;
+    const k = decodeURIComponent(pair.slice(0, idx).trim()).toLowerCase();
+    const v = toBool(decodeURIComponent(pair.slice(idx + 1).trim()));
+    if (v === null) return;
+    if (k === "enable" || k === "enablesign") flags.enable = v;
+    else if (k === "capture" || k === "signcapture") flags.capture = v;
+  });
+  return flags;
+}
+
 function loadConfig() {
-  const cfg = parseArgs(typeof $argument === "string" ? $argument : "");
+  const rawArg = typeof $argument === "string" ? $argument : "";
+  const flags = parseArgFlags(rawArg);
+  const cfg = parseArgs(rawArg);
   try {
     const raw = $persistentStore.read(PURE_SETTINGS_KEY);
     if (raw) {
@@ -69,6 +86,9 @@ function loadConfig() {
       }
     }
   } catch (e) {}
+  // 插件参数显式关闭时以插件为准，避免 App 内设置面板的旧存档把签到重新打开
+  if (flags.enable === false) cfg.enable = false;
+  if (flags.capture === false) cfg.capture = false;
   return cfg;
 }
 
