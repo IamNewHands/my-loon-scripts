@@ -268,11 +268,6 @@ function pddCaptureRequest(req) {
         pddSave(st);
         if (tokenChanged) {
             pddLog("CK 已" + (oldToken ? "更新" : "获取") + "，Cookie 项数=" + Object.keys(st.cookies || {}).length + "，anti-token=" + (st.antiToken ? "有" : "无"));
-            if (!oldToken) {
-                pddNotify("CK 获取成功", "登录凭证已自动保存，每日自动打卡");
-            } else {
-                pddNotify("CK 已更新", "已捕获新的登录凭证");
-            }
         }
     }
 }
